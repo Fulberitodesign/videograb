@@ -1,6 +1,6 @@
 {
   "name": "videograb",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "VideoGrab - telechargez une video complete ou juste l'extrait dont votre montage a besoin (YouTube, TikTok, Instagram, 1000+ sites), en MP4 H.264, MP3 ou WAV.",
   "main": "main.js",
   "author": "Fulbert Adeniyi",
@@ -10,12 +10,11 @@
     "prepare-bin": "node scripts/prepare-bin.js",
     "start": "npm run prepare-bin && electron .",
     "dist:win": "npm run prepare-bin && electron-builder --win --x64 --publish=never",
-    "dist:mac": "npm run prepare-bin && electron-builder --mac --arm64 --publish=never",
-    "dist:mac-x64": "VG_ARCH=x64 node scripts/prepare-bin.js && electron-builder --mac --x64 --publish=never"
+    "dist:mac": "VG_ARCH=universal node scripts/prepare-bin.js && electron-builder --mac --universal --publish=never"
   },
   "devDependencies": {
-    "electron": "^45.0.0",
-    "electron-builder": "^26.0.12",
+    "electron": "43.7.7",
+    "electron-builder": "26.18.0",
     "ffmpeg-static": "^5.3.0",
     "ffprobe-static": "^3.1.0"
   },
@@ -29,14 +28,19 @@
       "ui/**/*"
     ],
     "extraResources": [
-      { "from": "bin", "to": "bin" }
+      {
+        "from": "bin",
+        "to": "bin"
+      }
     ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
     },
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "build/icon.ico",
       "artifactName": "VideoGrab-Setup.${ext}"
     },
@@ -48,14 +52,26 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "icon": "build/icon.icns",
       "category": "public.app-category.video",
       "identity": "-",
-      "artifactName": "VideoGrab-Setup-${arch}.${ext}"
+      "artifactName": "VideoGrab-Mac.${ext}",
+      "minimumSystemVersion": "12.0",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "x64ArchFiles": "Contents/Resources/bin/*"
     },
     "dmg": {
-      "title": "VideoGrab"
+      "title": "VideoGrab ${version}",
+      "writeUpdateInfo": false
     }
   }
 }

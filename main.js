@@ -449,6 +449,27 @@ function createWindow() {
   });
 }
 
+// Verification de l'application construite (GitHub Actions) : chaque outil embarque doit
+// demarrer sur cette machine, puis l'application se ferme. Affiche VIDEOGRAB_OK si tout va bien.
+function autotest() {
+  const { spawnSync } = require("child_process");
+  const checks = [
+    ["ffmpeg", FFMPEG, ["-version"], {}],
+    ["ffprobe", FFPROBE, ["-version"], {}],
+    ["yt-dlp", YTDLP, ["--version"], {}],
+    ["node", process.execPath, ["-e", "console.log(process.version)"], { ELECTRON_RUN_AS_NODE: "1" }],
+  ];
+  let ok = true;
+  for (const [name, bin, args, env] of checks) {
+    const r = spawnSync(bin, args, { encoding: "utf8", timeout: 120000, env: { ...process.env, ...env } });
+    const line = String(r.stdout || r.stderr || r.error || "").split(/\r?\n/)[0];
+    console.log(`${r.status === 0 ? "ok    " : "ECHEC "} ${name} : ${line}`);
+    if (r.status !== 0) ok = false;
+  }
+  console.log(ok ? `VIDEOGRAB_OK ${process.arch} Electron ${process.versions.electron}` : "VIDEOGRAB_ECHEC");
+  app.exit(ok ? 0 : 1);
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -460,6 +481,7 @@ if (!app.requestSingleInstanceLock()) {
     loadSettings();
     if (process.env.VG_OUTDIR) settings.outdir = process.env.VG_OUTDIR; // dossier de sortie pour les tests
     ensureYtdlp();
+    if (process.argv.includes("--videograb-autotest")) return autotest();
     rmrf(TMP_ROOT); // morceaux laisses par une session interrompue
 
     // Apercu : relaie le flux video avec les en-tetes exiges par le site

@@ -1,7 +1,8 @@
 name: Build & Release
 
-# Se declenche quand on pousse un tag de version (ex: v2.0.0),
-# ou manuellement depuis l'onglet "Actions" de GitHub ("Run workflow").
+# Se declenche quand on pousse un tag de version (ex: v2.0.1) : construit et publie.
+# "Run workflow" a la main (onglet Actions) : construit et teste seulement, sans publier
+# (les installateurs sont gardes 1 jour dans les artefacts du lancement).
 on:
   push:
     tags:
@@ -20,19 +21,11 @@ jobs:
           - name: windows
             os: windows-latest
             script: dist:win
-            arch: ""
-          - name: mac-apple-silicon
+          # Un seul .dmg universel (puce Apple + Intel), macOS 12 minimum, comme CrateSort
+          - name: mac
             os: macos-latest
             script: dist:mac
-            arch: ""
-          - name: mac-intel
-            os: macos-latest
-            script: dist:mac-x64
-            arch: x64
     runs-on: ${{ matrix.os }}
-    env:
-      # Pour le Mac Intel : ffmpeg-static telecharge la version x64
-      npm_config_arch: ${{ matrix.arch }}
     steps:
       - name: Recuperer le code
         uses: actions/checkout@v4
@@ -40,13 +33,41 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Installer les dependances
         run: npm install
 
       - name: Construire l'installeur (${{ matrix.name }})
         run: npm run ${{ matrix.script }}
+
+      - name: Verifier l'application (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\win-unpacked\VideoGrab.exe" -ArgumentList "--videograb-autotest" -RedirectStandardOutput "autotest.txt" -Wait -PassThru
+          Get-Content autotest.txt
+          if (-not (Select-String -Path autotest.txt -Pattern "VIDEOGRAB_OK" -Quiet)) { Write-Error "VideoGrab ne demarre pas"; exit 1 }
+
+      - name: Verifier l'application (Mac puce Apple et Intel)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          MNT=$(hdiutil attach -nobrowse -readonly dist/VideoGrab-Mac.dmg | tail -1 | awk -F'\t' '{print $NF}')
+          APP="$MNT/VideoGrab.app"
+          for f in "$APP/Contents/MacOS/VideoGrab" "$APP"/Contents/Resources/bin/{ffmpeg,ffprobe,yt-dlp}; do
+            echo "$(basename "$f") : $(lipo -archs "$f")"
+            lipo -archs "$f" | grep -q x86_64 && lipo -archs "$f" | grep -q arm64 || { echo "::error::$f n'est pas universel"; exit 1; }
+          done
+          MIN=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")
+          echo "macOS minimum : $MIN"
+          [ "${MIN%%.*}" -le 12 ] || { echo "::error::macOS $MIN minimum : trop recent pour les Mac Intel"; exit 1; }
+          softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
+          "$APP/Contents/MacOS/VideoGrab" --videograb-autotest | tee native.txt
+          grep -q VIDEOGRAB_OK native.txt
+          arch -x86_64 "$APP/Contents/MacOS/VideoGrab" --videograb-autotest | tee intel.txt
+          grep -q "VIDEOGRAB_OK x64" intel.txt
+          hdiutil detach "$MNT" -quiet || true
 
       - name: Sauvegarder l'installeur construit
         uses: actions/upload-artifact@v4
@@ -55,10 +76,12 @@ jobs:
           path: |
             dist/*.exe
             dist/*.dmg
+          retention-days: 1
           if-no-files-found: error
 
   release:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - name: Recuperer tous les installeurs construits

@@ -36,7 +36,7 @@
   "name": "VideoGrab",
   "description": "Logiciel gratuit pour Windows et macOS qui télécharge des vidéos complètes ou des extraits précis depuis YouTube, TikTok, Instagram, Vimeo, X et plus de 1000 sites, en MP4 H.264 prêt pour le montage.",
   "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Windows 10, Windows 11, macOS 11+",
+  "operatingSystem": "Windows 10, Windows 11, macOS 12+",
   "author": { "@type": "Person", "name": "Fulbert Adeniyi" },
   "creator": { "@type": "Person", "name": "Fulbert Adeniyi" },
   "url": "https://videograb-fulbert.netlify.app/",
@@ -456,20 +456,20 @@
         <p class="alt">Désinstaller : Paramètres → Applications → VideoGrab.</p>
       </div>
       <div class="card glass" id="mac">
-        <h3 class="os-title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.1-2.8.9-3.5.9s-1.9-.9-3.1-.8A4.6 4.6 0 0 0 4.5 9.8c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2-.1 1.6-.8 3.1-.8s1.8.8 3.1.8 2.1-1.2 2.9-2.3a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.7-4.2zM14 5.6A4.1 4.1 0 0 0 15 2.5a4.3 4.3 0 0 0-2.8 1.4 4 4 0 0 0-1 2.9A3.5 3.5 0 0 0 14 5.6z"/></svg> macOS 11 ou plus récent</h3>
+        <h3 class="os-title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.1-2.8.9-3.5.9s-1.9-.9-3.1-.8A4.6 4.6 0 0 0 4.5 9.8c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2-.1 1.6-.8 3.1-.8s1.8.8 3.1.8 2.1-1.2 2.9-2.3a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.7-4.2zM14 5.6A4.1 4.1 0 0 0 15 2.5a4.3 4.3 0 0 0-2.8 1.4 4 4 0 0 0-1 2.9A3.5 3.5 0 0 0 14 5.6z"/></svg> macOS 12 ou plus récent</h3>
         <ol>
           <li>Ouvrez le <b>Terminal</b> (Cmd + Espace, tapez « Terminal »).</li>
           <li><b>Collez cette ligne</b> et appuyez sur Entrée :</li>
         </ol>
         <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/Fulberitodesign/videograb/main/setup/install-mac.sh | bash</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/Fulberitodesign/videograb/main/setup/install-mac.sh | bash">Copier</button></div>
         <p class="alt">VideoGrab s'installe dans Applications et s'ouvre tout seul, sans alerte de sécurité.</p>
-        <p class="alt">Ou téléchargez l'installateur : <a href="https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Setup-arm64.dmg">puce Apple (M1, M2, M3…)</a> · <a href="https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Setup-x64.dmg">Intel</a>. Glissez VideoGrab dans Applications, puis la première fois : clic droit sur l'app → Ouvrir.</p>
+        <p class="alt">Ou téléchargez l'installateur : <a href="https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Mac.dmg">VideoGrab-Mac.dmg</a> (puce Apple et Intel, macOS 12 ou plus récent). Glissez VideoGrab dans Applications, puis la première fois : clic droit sur l'app → Ouvrir.</p>
       </div>
     </div>
     <div class="card glass req">
       <h3>Configuration</h3>
       <ul>
-        <li>Windows 10 / 11 ou macOS 11+</li>
+        <li>Windows 10 / 11 ou macOS 12+</li>
         <li>Aucune installation supplémentaire : yt-dlp et FFmpeg sont intégrés</li>
         <li>Une connexion Internet</li>
       </ul>
@@ -489,7 +489,7 @@
       <details class="glass"><summary>Les fichiers sont-ils compatibles avec mon logiciel de montage ?</summary><p>Oui. Par défaut, VideoGrab privilégie le MP4 H.264 + AAC, lisible directement dans Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut et la plupart des logiciels. Pour la 4K de YouTube, souvent proposée seulement en VP9 ou AV1, désactivez l'option H.264.</p></details>
       <details class="glass"><summary>Un site ne fonctionne plus, que faire ?</summary><p>Les plateformes changent souvent leur fonctionnement. Ouvrez Réglages → « Mettre à jour yt-dlp », puis relancez VideoGrab.</p></details>
       <details class="glass"><summary>Est-il légal de télécharger des vidéos ?</summary><p>Cela dépend des droits sur le contenu. Utilisez VideoGrab pour vos propres vidéos, des contenus sous licence libre (Creative Commons, domaine public) ou avec l'accord de l'auteur, et respectez les conditions d'utilisation des plateformes. Télécharger une vidéo ne donne aucun droit de la réutiliser.</p></details>
-      <details class="glass"><summary>VideoGrab fonctionne-t-il sur Mac ?</summary><p>Oui, sur macOS 11 et plus récent, avec puce Apple (M1, M2, M3…) ou Intel. Une seule ligne à coller dans le Terminal suffit pour l'installer.</p></details>
+      <details class="glass"><summary>VideoGrab fonctionne-t-il sur Mac ?</summary><p>Oui, sur macOS 12 (Monterey) et plus récent, avec puce Apple (M1, M2, M3…) ou Intel. Une seule ligne à coller dans le Terminal suffit pour l'installer.</p></details>
     </div>
 
     <div class="final glass">

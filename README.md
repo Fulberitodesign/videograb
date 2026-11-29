@@ -9,7 +9,7 @@ YouTube, TikTok, Instagram, Vimeo, X et plus de 1000 sites · MP4 H.264, MP3 320
 
 <p align="center">
   <a href="https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Setup.exe"><b>Télécharger pour Windows</b></a> ·
-  <a href="https://github.com/Fulberitodesign/videograb/releases/latest">macOS</a> ·
+  <a href="https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Mac.dmg">macOS</a> ·
   <a href="https://videograb-fulbert.netlify.app/">Site</a>
 </p>
 
@@ -32,12 +32,12 @@ Téléchargez [`VideoGrab-Setup.exe`](https://github.com/Fulberitodesign/videogr
 Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires → Exécuter quand même**.
 Désinstaller : Paramètres → Applications → VideoGrab.
 
-### macOS 11+ (puce Apple ou Intel)
+### macOS 12+ (puce Apple ou Intel)
 Dans le Terminal :
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Fulberitodesign/videograb/main/setup/install-mac.sh | bash
 ```
-Ou téléchargez le `.dmg` depuis la [dernière version](https://github.com/Fulberitodesign/videograb/releases/latest) (`arm64` = puce Apple, `x64` = Intel), glissez VideoGrab dans Applications, puis la première fois : clic droit → Ouvrir.
+Ou téléchargez [`VideoGrab-Mac.dmg`](https://github.com/Fulberitodesign/videograb/releases/latest/download/VideoGrab-Mac.dmg) (un seul fichier pour les Mac à puce Apple et les Mac Intel), glissez VideoGrab dans Applications, puis la première fois : clic droit → Ouvrir.
 
 ## Raccourcis clavier
 
@@ -59,10 +59,10 @@ Application [Electron](https://www.electronjs.org/) : `main.js` (processus princ
 npm install
 npm start          # prepare yt-dlp / ffmpeg dans bin/ puis lance l'application
 npm run dist:win   # installateur Windows dans dist/
-npm run dist:mac   # .dmg macOS (puce Apple)
+npm run dist:mac   # .dmg macOS universel (puce Apple + Intel, macOS 12+), a lancer sur un Mac
 ```
 
-Publier une version : changer `version` dans `package.json`, puis pousser un tag `vX.Y.Z`. GitHub Actions construit les installateurs Windows et macOS et les publie dans une Release.
+Publier une version : changer `version` dans `package.json`, puis pousser un tag `vX.Y.Z`. GitHub Actions construit les installateurs Windows et macOS, vérifie qu'ils démarrent (le Mac aussi en mode Intel) et les publie dans une Release.
 
 Le site de présentation se trouve dans `docs/` (https://videograb-fulbert.netlify.app).
 

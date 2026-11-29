@@ -1,9 +1,13 @@
 // Prepare les outils embarques dans le logiciel (dossier bin/) pour la plateforme cible :
 // yt-dlp (version officielle la plus recente), ffmpeg et ffprobe.
-// Variables optionnelles : VG_PLATFORM (win32 | darwin), VG_ARCH (x64 | arm64).
+// Variables optionnelles : VG_PLATFORM (win32 | darwin), VG_ARCH (x64 | arm64 | universal).
+// VG_ARCH=universal (Mac seulement) : ffmpeg et ffprobe Intel + puce Apple reunis avec lipo,
+// pour un seul .dmg qui marche sur tous les Mac (comme CrateSort).
 const fs = require("fs");
 const path = require("path");
 const https = require("https");
+const zlib = require("zlib");
+const { execFileSync } = require("child_process");
 
 const platform = process.env.VG_PLATFORM || process.platform;
 const arch = process.env.VG_ARCH || process.arch;
@@ -38,20 +42,38 @@ function latestYtdlpTag() {
   });
 }
 
+// ffmpeg pour une architecture donnee, depuis les memes versions que le paquet ffmpeg-static
+async function ffmpegFor(a, dest) {
+  const pkg = require("ffmpeg-static/package.json");
+  const tag = pkg["ffmpeg-static"]["binary-release-tag"];
+  const gz = dest + ".gz";
+  await download(`https://github.com/eugeneware/ffmpeg-static/releases/download/${tag}/ffmpeg-${platform}-${a}.gz`, gz);
+  fs.writeFileSync(dest, zlib.gunzipSync(fs.readFileSync(gz)));
+  fs.rmSync(gz);
+}
+
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-
-  // ffmpeg : binaire installe par le paquet ffmpeg-static pour cette plateforme / architecture
-  const ffmpegSrc = require("ffmpeg-static");
-  if (!ffmpegSrc || !fs.existsSync(ffmpegSrc)) throw new Error("ffmpeg-static introuvable (npm install ?)");
-  fs.copyFileSync(ffmpegSrc, path.join(out, "ffmpeg" + exe));
-
-  // ffprobe : le paquet ffprobe-static contient toutes les plateformes
   const probeDir = path.dirname(require.resolve("ffprobe-static/package.json"));
-  fs.copyFileSync(path.join(probeDir, "bin", platform, arch, "ffprobe" + exe), path.join(out, "ffprobe" + exe));
 
-  // yt-dlp : binaire autonome officiel (aucune installation de Python necessaire)
+  if (arch === "universal") {
+    if (platform !== "darwin") throw new Error("VG_ARCH=universal n'existe que pour macOS");
+    const tmp = fs.mkdtempSync(path.join(out, ".tmp-"));
+    for (const a of ["x64", "arm64"]) await ffmpegFor(a, path.join(tmp, `ffmpeg-${a}`));
+    execFileSync("lipo", ["-create", path.join(tmp, "ffmpeg-x64"), path.join(tmp, "ffmpeg-arm64"), "-output", path.join(out, "ffmpeg")]);
+    execFileSync("lipo", ["-create", path.join(probeDir, "bin/darwin/x64/ffprobe"), path.join(probeDir, "bin/darwin/arm64/ffprobe"), "-output", path.join(out, "ffprobe")]);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } else {
+    // ffmpeg : binaire installe par le paquet ffmpeg-static pour cette plateforme / architecture
+    const ffmpegSrc = require("ffmpeg-static");
+    if (!ffmpegSrc || !fs.existsSync(ffmpegSrc)) throw new Error("ffmpeg-static introuvable (npm install ?)");
+    fs.copyFileSync(ffmpegSrc, path.join(out, "ffmpeg" + exe));
+    // ffprobe : le paquet ffprobe-static contient toutes les plateformes
+    fs.copyFileSync(path.join(probeDir, "bin", platform, arch, "ffprobe" + exe), path.join(out, "ffprobe" + exe));
+  }
+
+  // yt-dlp : binaire autonome officiel (aucune installation de Python necessaire ; universel sur Mac)
   const tag = await latestYtdlpTag();
   const asset = platform === "win32" ? "yt-dlp.exe" : "yt-dlp_macos";
   await download(`https://github.com/yt-dlp/yt-dlp/releases/download/${tag}/${asset}`, path.join(out, "yt-dlp" + exe));
