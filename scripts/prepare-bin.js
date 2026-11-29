@@ -42,12 +42,13 @@ function latestYtdlpTag() {
   });
 }
 
-// ffmpeg pour une architecture donnee, depuis les memes versions que le paquet ffmpeg-static
-async function ffmpegFor(a, dest) {
+// ffmpeg ou ffprobe pour une architecture donnee, depuis la meme version que le paquet ffmpeg-static
+// (le "darwin/arm64" de ffprobe-static est en realite un binaire Intel : on ne l'utilise pas ici)
+async function toolFor(tool, a, dest) {
   const pkg = require("ffmpeg-static/package.json");
   const tag = pkg["ffmpeg-static"]["binary-release-tag"];
   const gz = dest + ".gz";
-  await download(`https://github.com/eugeneware/ffmpeg-static/releases/download/${tag}/ffmpeg-${platform}-${a}.gz`, gz);
+  await download(`https://github.com/eugeneware/ffmpeg-static/releases/download/${tag}/${tool}-${platform}-${a}.gz`, gz);
   fs.writeFileSync(dest, zlib.gunzipSync(fs.readFileSync(gz)));
   fs.rmSync(gz);
 }
@@ -55,14 +56,13 @@ async function ffmpegFor(a, dest) {
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const probeDir = path.dirname(require.resolve("ffprobe-static/package.json"));
-
   if (arch === "universal") {
     if (platform !== "darwin") throw new Error("VG_ARCH=universal n'existe que pour macOS");
     const tmp = fs.mkdtempSync(path.join(out, ".tmp-"));
-    for (const a of ["x64", "arm64"]) await ffmpegFor(a, path.join(tmp, `ffmpeg-${a}`));
-    execFileSync("lipo", ["-create", path.join(tmp, "ffmpeg-x64"), path.join(tmp, "ffmpeg-arm64"), "-output", path.join(out, "ffmpeg")]);
-    execFileSync("lipo", ["-create", path.join(probeDir, "bin/darwin/x64/ffprobe"), path.join(probeDir, "bin/darwin/arm64/ffprobe"), "-output", path.join(out, "ffprobe")]);
+    for (const tool of ["ffmpeg", "ffprobe"]) {
+      for (const a of ["x64", "arm64"]) await toolFor(tool, a, path.join(tmp, `${tool}-${a}`));
+      execFileSync("lipo", ["-create", path.join(tmp, `${tool}-x64`), path.join(tmp, `${tool}-arm64`), "-output", path.join(out, tool)]);
+    }
     fs.rmSync(tmp, { recursive: true, force: true });
   } else {
     // ffmpeg : binaire installe par le paquet ffmpeg-static pour cette plateforme / architecture
@@ -70,6 +70,7 @@ async function ffmpegFor(a, dest) {
     if (!ffmpegSrc || !fs.existsSync(ffmpegSrc)) throw new Error("ffmpeg-static introuvable (npm install ?)");
     fs.copyFileSync(ffmpegSrc, path.join(out, "ffmpeg" + exe));
     // ffprobe : le paquet ffprobe-static contient toutes les plateformes
+    const probeDir = path.dirname(require.resolve("ffprobe-static/package.json"));
     fs.copyFileSync(path.join(probeDir, "bin", platform, arch, "ffprobe" + exe), path.join(out, "ffprobe" + exe));
   }
 
